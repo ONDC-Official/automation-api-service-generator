@@ -55,6 +55,10 @@ export function createAdapterFiles(params: AdapterParams) {
         content: yaml.dump(createFormRouter(params)),
     });
     files.push({
+        path: "./gcr_router.yaml",
+        content: yaml.dump(createGcrRouter(params)),
+    });
+    files.push({
         path: "./mock_router.yaml",
         content: yaml.dump(createMockRouter(params)),
     });
@@ -258,6 +262,21 @@ function createAdapterYaml(params: AdapterParams) {
                     steps: ["addRoute"],
                 },
             },
+            // GCR compliance: the seller app's on-demand catalogue pull. Not a
+            // Beckn call, so it is only proxied to the mock, which verifies it.
+            {
+                name: "gcrPullReceiver",
+                path: `/api-service/${params.domain}/${params.version}/gcr/mgmt/api/v1/catalog/pull`,
+                handler: {
+                    type: "std",
+                    role: "bap",
+                    httpClientConfig: httpClientConfig,
+                    plugins: {
+                        router: getRounterPlugin("gcr_router"),
+                    },
+                    steps: ["addRoute"],
+                },
+            },
             {
                 name: "standaloneValidator",
                 path: `/api-service/${params.domain}/${params.version}/test/`,
@@ -321,6 +340,25 @@ function createFormRouter(params: AdapterParams) {
                     excludeAction: true,
                 },
                 endpoints: ["html-form"],
+            },
+        ],
+    };
+}
+
+// The pull body has no Beckn context, so its rule is written for "*".
+function createGcrRouter(params: AdapterParams) {
+    return {
+        routingRules: [
+            {
+                domain: "*",
+                version: "*",
+                targetType: "url",
+                target: {
+                    url: `${params.mockServiceURL}/${params.domain}/${params.version}/gcr/pull`,
+                    excludeAction: true,
+                },
+                actAsProxy: true,
+                endpoints: ["pull"],
             },
         ],
     };
