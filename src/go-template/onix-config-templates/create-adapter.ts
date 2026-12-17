@@ -263,7 +263,8 @@ function createAdapterYaml(params: AdapterParams) {
                 },
             },
             // GCR compliance: the seller app's on-demand catalogue pull. Not a
-            // Beckn call, so it is only proxied to the mock, which verifies it.
+            // Beckn call: its signature is checked against the registry, as for
+            // every call, and it is proxied to the mock.
             {
                 name: "gcrPullReceiver",
                 path: `/api-service/${params.domain}/${params.version}/gcr/mgmt/api/v1/catalog/pull`,
@@ -272,9 +273,12 @@ function createAdapterYaml(params: AdapterParams) {
                     role: "bap",
                     httpClientConfig: httpClientConfig,
                     plugins: {
+                        cache: cachePlugin,
+                        keyManager: keymanger,
+                        signValidator: signValidatorPlugin,
                         router: getRounterPlugin("gcr_router"),
                     },
-                    steps: ["addRoute"],
+                    steps: ["validateSign", "addRoute"],
                 },
             },
             {
