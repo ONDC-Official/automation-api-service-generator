@@ -6,6 +6,7 @@ CONFIG_DIR="${ONIX_CONFIG_DIR:-/workspace/app/config}"
 ADAPTER_FILE="${CONFIG_DIR}/adapter.yaml"
 FORM_ROUTER_FILE="${CONFIG_DIR}/form_router.yaml"
 MOCK_ROUTER_FILE="${CONFIG_DIR}/mock_router.yaml"
+GCR_ROUTER_FILE="${CONFIG_DIR}/gcr_router.yaml"
 NP_ROUTER_FILE="${CONFIG_DIR}/np_router.yaml"
 MOCK_NO_CONFIG_FILE="${CONFIG_DIR}/mock_no_config.yaml"
 NP_NO_CONFIG_FILE="${CONFIG_DIR}/np_no_config.yaml"
@@ -111,9 +112,14 @@ render_onix_config() {
         replace_line "$FORM_ROUTER_FILE" '^      url: .*$' "      url: ${recorder_service_http_url}/html-form"
     fi
 
+    if [ -n "$mock_service_url" ] && [ -n "$domain" ] && [ -n "$version" ]; then
+        replace_line "$GCR_ROUTER_FILE" '^      url: .*$' "      url: $(trim_trailing_slash "$mock_service_url")/${domain}/${version}/gcr/pull"
+    fi
+
     if [ -n "$domain" ] && [ -n "$version" ]; then
         replace_line "$ADAPTER_FILE" '^appName: .*$' "appName: workbench-onix-${domain}-${version}"
         replace_line "$ADAPTER_FILE" '^    path: /api-service/[^/][^/]*/[^/][^/]*/form/html-form$' "    path: /api-service/${domain}/${version}/form/html-form"
+        replace_line "$ADAPTER_FILE" '^    path: /api-service/[^/][^/]*/[^/][^/]*/gcr/mgmt/api/v1/catalog/pull$' "    path: /api-service/${domain}/${version}/gcr/mgmt/api/v1/catalog/pull"
         replace_line "$ADAPTER_FILE" '^    path: /api-service/[^/][^/]*/[^/][^/]*/test/$' "    path: /api-service/${domain}/${version}/test/"
         replace_line "$ADAPTER_FILE" '^    path: /api-service/[^/][^/]*/[^/][^/]*/seller/$' "    path: /api-service/${domain}/${version}/seller/"
         replace_line "$ADAPTER_FILE" '^    path: /api-service/[^/][^/]*/[^/][^/]*/buyer/$' "    path: /api-service/${domain}/${version}/buyer/"
