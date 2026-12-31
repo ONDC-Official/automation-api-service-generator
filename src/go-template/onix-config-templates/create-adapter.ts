@@ -1,6 +1,6 @@
 import yaml from "js-yaml";
 
-interface AdapterParams {
+export interface AdapterParams {
     domain: string;
     version: string;
     port: number;
@@ -88,7 +88,7 @@ function createAdapterYaml(params: AdapterParams) {
         maxIdleConns: 1000,
         maxIdleConnsPerHost: 200,
         idleConnTimeout: "300s",
-        responseHeaderTimeout: "5s",
+        responseHeaderTimeout: "20s",
     };
     const schemaPlugin = {
         id: "schemavalidator",
@@ -332,7 +332,7 @@ function createAdapterYaml(params: AdapterParams) {
     return adapterConfig;
 }
 
-function createFormRouter(params: AdapterParams) {
+export function createFormRouter(params: AdapterParams) {
     return {
         routingRules: [
             {
@@ -402,7 +402,7 @@ function createNpRouter(params: AdapterParams) {
     };
 }
 
-function createMockNoConfig(params: AdapterParams) {
+export function createMockNoConfig(params: AdapterParams) {
     return {
         transport: "grpc",
         grpc_target: params.recorderServiceGRPC_URL,
@@ -428,7 +428,7 @@ function createMockNoConfig(params: AdapterParams) {
     };
 }
 
-function createNpNoConfig(params: AdapterParams) {
+export function createNpNoConfig(params: AdapterParams) {
     return {
         transport: "grpc",
         grpc_target: params.recorderServiceGRPC_URL,
@@ -454,7 +454,7 @@ function createNpNoConfig(params: AdapterParams) {
     };
 }
 
-function getRounterPlugin(routerName: string) {
+export function getRounterPlugin(routerName: string) {
     return {
         id: "router",
         config: {
@@ -463,7 +463,7 @@ function getRounterPlugin(routerName: string) {
     };
 }
 
-function getMiddlwarePlugin(middlewareName: string) {
+export function getMiddlwarePlugin(middlewareName: string) {
     return {
         id: "networkobservability",
         config: {
